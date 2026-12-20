@@ -9,6 +9,13 @@ from pathlib import Path
 from forge.domain import NewTask, TaskStatus, validate_transition
 
 
+CURRENT_SCHEMA_VERSION = 1
+
+
+class StorageError(RuntimeError):
+    """Ошибка или несовместимость схемы хранилища."""
+
+
 SCHEMA = """
 PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS tasks (
@@ -53,8 +60,14 @@ class TaskStore:
         path = Path(self.database_path)
         path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as connection:
+            version = connection.execute("PRAGMA user_version").fetchone()[0]
+            if version > CURRENT_SCHEMA_VERSION:
+                raise StorageError(
+                    f"Версия БД {version} новее поддерживаемой {CURRENT_SCHEMA_VERSION}."
+                )
             connection.executescript(SCHEMA)
-            connection.execute("PRAGMA user_version = 1")
+            if version == 0:
+                connection.execute(f"PRAGMA user_version = {CURRENT_SCHEMA_VERSION}")
 
     def create_task(self, task: NewTask) -> str:
         task.validate()
