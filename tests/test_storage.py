@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from forge.domain import DomainError, NewTask, TaskStatus
-from forge.storage import TaskStore
+from forge.storage import StorageError, TaskStore
 
 
 class StorageTests(unittest.TestCase):
@@ -43,6 +43,14 @@ class StorageTests(unittest.TestCase):
     def test_missing_task_raises_key_error(self):
         with self.assertRaises(KeyError):
             self.store.transition("missing", TaskStatus.READY)
+
+    def test_newer_database_schema_is_not_downgraded(self):
+        with self.store.connect() as connection:
+            connection.execute("PRAGMA user_version = 999")
+        with self.assertRaises(StorageError):
+            self.store.initialize()
+        with self.store.connect() as connection:
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 999)
 
 
 if __name__ == "__main__":
