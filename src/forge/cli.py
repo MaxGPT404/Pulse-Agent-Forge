@@ -5,6 +5,7 @@ import json
 import os
 import sys
 
+from forge.application import TaskService
 from forge.domain import DomainError, NewTask, RiskLevel, TaskStatus
 from forge.storage import TaskStore
 
@@ -39,31 +40,32 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> int:
     args = build_parser().parse_args()
-    store = TaskStore(args.db)
+    service = TaskService(TaskStore(args.db))
+    service.tasks.initialize()
     try:
         if args.command == "init":
-            store.initialize()
             print(f"База Forge инициализирована: {args.db}")
             return 0
         if args.command == "task" and args.task_command == "create":
             task = NewTask(args.title, args.objective, tuple(args.criterion), RiskLevel(args.risk))
-            print(store.create_task(task))
+            print(service.create(task))
             return 0
         if args.command == "task" and args.task_command == "list":
             status = TaskStatus(args.status) if args.status else None
-            for item in store.list_tasks(status):
+            for item in service.list(status):
                 print(f"{item['id']}  {item['status']:<18} {item['risk_level']:<8} {item['title']}")
             return 0
         if args.command == "task" and args.task_command == "show":
-            task = store.get_task(args.task_id)
+            details = service.details(args.task_id)
+            task = details["task"] if details else None
             if task is None:
                 print("Задача не найдена.", file=sys.stderr)
                 return 2
-            print(json.dumps({"task": task, "events": store.list_events(args.task_id)},
+            print(json.dumps({"task": task, "events": details["events"]},
                              ensure_ascii=False, indent=2))
             return 0
         if args.command == "task" and args.task_command == "transition":
-            store.transition(args.task_id, TaskStatus(args.status))
+            service.transition(args.task_id, TaskStatus(args.status))
             print(f"Статус задачи изменён на {args.status}.")
             return 0
         if args.command == "report":
