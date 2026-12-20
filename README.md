@@ -31,6 +31,8 @@ Forge превращает инженерную задачу в контроли
 - [Офлайн-режим и синхронизация](docs/offline-sync.md)
 - [Дорожная карта](docs/roadmap.md)
 - [Архитектурные решения](docs/decisions/README.md)
+- [Статус реализации](docs/implementation-status.md)
+- [Правила разработки](CONTRIBUTING.md)
 - [Спецификация первого прототипа](docs/prototype-spec.md)
 - [Модель данных и SQLite](docs/data-model.md)
 - [Интерфейсы модулей](docs/module-interfaces.md)
