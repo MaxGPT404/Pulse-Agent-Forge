@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: forge-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   tests:
     name: Тесты Python ${{ matrix.python-version }}
