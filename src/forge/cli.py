@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import sqlite3
 import sys
 
 from forge.application import TaskService
@@ -41,8 +42,8 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     args = build_parser().parse_args()
     service = TaskService(TaskStore(args.db))
-    service.tasks.initialize()
     try:
+        service.tasks.initialize()
         if args.command == "init":
             print(f"База Forge инициализирована: {args.db}")
             return 0
@@ -75,7 +76,7 @@ def main() -> int:
                 return 2
             print(report_text, end="")
             return 0
-    except (DomainError, KeyError, OSError) as error:
+    except (DomainError, KeyError, OSError, sqlite3.Error) as error:
         print(f"Ошибка: {error}", file=sys.stderr)
         return 2
     return 1
