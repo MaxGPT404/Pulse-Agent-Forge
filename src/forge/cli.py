@@ -69,22 +69,11 @@ def main() -> int:
             print(f"Статус задачи изменён на {args.status}.")
             return 0
         if args.command == "report":
-            task = store.get_task(args.task_id)
-            if task is None:
+            report_text = service.report(args.task_id, args.format)
+            if report_text is None:
                 print("Задача не найдена.", file=sys.stderr)
                 return 2
-            events = store.list_events(args.task_id)
-            if args.format == "json":
-                print(json.dumps({"task": task, "events": events}, ensure_ascii=False, indent=2))
-            else:
-                print(f"# {task['title']}\n\n- ID: {task['id']}")
-                print(f"- Статус: **{task['status']}**\n- Риск: {task['risk_level']}")
-                print(f"\n## Цель\n\n{task['objective']}\n\n## Критерии приёмки")
-                for criterion in task["acceptance_criteria"]:
-                    print(f"- [ ] {criterion}")
-                print("\n## История")
-                for event in events:
-                    print(f"- {event['created_at']}: {event['action']} — {event['payload']}")
+            print(report_text, end="")
             return 0
     except (DomainError, KeyError, OSError) as error:
         print(f"Ошибка: {error}", file=sys.stderr)
