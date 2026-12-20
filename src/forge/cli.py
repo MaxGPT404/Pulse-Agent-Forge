@@ -8,7 +8,7 @@ import sys
 
 from forge.application import TaskService
 from forge.domain import DomainError, NewTask, RiskLevel, TaskStatus
-from forge.storage import TaskStore
+from forge.storage import StorageError, TaskStore
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -76,7 +76,7 @@ def main() -> int:
                 return 2
             print(report_text, end="")
             return 0
-    except (DomainError, KeyError, OSError, sqlite3.Error) as error:
+    except (DomainError, KeyError, OSError, sqlite3.Error, StorageError) as error:
         print(f"Ошибка: {error}", file=sys.stderr)
         return 2
     return 1
